@@ -7,6 +7,8 @@ import {
 import Notification from "../../components/Notifications/Notifications.jsx";
 
 export const StoreContext = createContext(null);
+const API_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 function StoreContextProvider({ children }) {
   const [products, setProducts] = useState([]);
@@ -46,7 +48,7 @@ useEffect(() => {
   const fetchProducts = async () => {
     try {
       const response = await fetch(
-        "http://localhost:5000/api/products"
+          `${API_URL}/api/products`
       );
 
       const data = await response.json();
@@ -83,7 +85,7 @@ useEffect(() => {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/cart",
+       `${API_URL}/api/cart`,
         {
           method: "GET",
           headers: {
@@ -200,7 +202,7 @@ useEffect(() => {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/cart/add",
+   `${API_URL}/api/cart/add`,
         {
           method: "POST",
           headers: {
@@ -270,7 +272,7 @@ useEffect(() => {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/cart/remove/${itemId}`,
+`${API_URL}/api/cart/remove/${itemId}`,
         {
           method: "DELETE",
           headers: {
