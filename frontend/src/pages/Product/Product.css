@@ -1,0 +1,193 @@
+/* ================================
+   PRODUCT CARD
+================================ */
+
+.product-card {
+  width: 100%;
+  max-width: 320px;
+
+  background: #ffffff;
+
+  border-radius: 18px;
+
+  overflow: hidden;
+
+  border: 1px solid #eee4dd;
+
+  box-shadow: 0 8px 25px rgba(70, 45, 35, 0.08);
+
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+
+  position: relative;
+}
+
+.product-card:hover {
+  transform: translateY(-6px);
+
+  box-shadow: 0 15px 35px rgba(70, 45, 35, 0.14);
+}
+
+/* ================================
+   IMAGE
+================================ */
+
+.product-image-container {
+  width: 100%;
+  height: 235px;
+
+  position: relative;
+
+  overflow: hidden;
+
+  background: #f3eee9;
+}
+
+.product-image {
+  width: 100%;
+  height: 100%;
+
+  display: block;
+
+  object-fit: cover;
+
+  transition: transform 0.4s ease;
+}
+
+.product-card:hover .product-image {
+  transform: scale(1.04);
+}
+
+/* ================================
+   WISHLIST
+================================ */
+
+.wishlist-btn {
+  position: absolute;
+
+  top: 14px;
+  right: 14px;
+
+  width: 42px;
+  height: 42px;
+
+  border: none;
+  border-radius: 50%;
+
+  background: #ffffff;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #8b5e3c;
+
+  font-size: 19px;
+
+  cursor: pointer;
+
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+
+  transition: all 0.25s ease;
+
+  z-index: 2;
+}
+
+.wishlist-btn:hover {
+  transform: scale(1.08);
+
+  background: #8b5e3c;
+
+  color: #ffffff;
+}
+
+/* ================================
+   PRODUCT INFORMATION
+================================ */
+
+.product-info {
+  padding: 20px 20px 22px;
+}
+
+.coffee-type {
+  margin: 0 0 7px;
+
+  color: #9a6b48;
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  text-transform: uppercase;
+
+  letter-spacing: 0.8px;
+}
+
+.product-info h3 {
+  margin: 0 0 10px;
+
+  color: #4b3028;
+
+  font-family: Georgia, "Times New Roman", serif;
+
+  font-size: 21px;
+
+  line-height: 1.3;
+}
+
+.product-info h4 {
+  margin: 0 0 16px;
+
+  color: #5b382d;
+
+  font-size: 19px;
+
+  font-weight: 700;
+}
+
+/* ================================
+   ADD TO CART
+================================ */
+
+.add-cart-btn {
+  width: 100%;
+
+  padding: 12px 18px;
+
+  border: none;
+
+  border-radius: 25px;
+
+  background: #5b382d;
+
+  color: #ffffff;
+
+  font-size: 14px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: all 0.25s ease;
+}
+
+.add-cart-btn:hover {
+  background: #8b5e3c;
+
+  transform: translateY(-1px);
+}
+
+/* ================================
+   MOBILE
+================================ */
+
+@media (max-width: 700px) {
+  .product-card {
+    max-width: 340px;
+  }
+
+  .product-image-container {
+    height: 240px;
+  }
+}

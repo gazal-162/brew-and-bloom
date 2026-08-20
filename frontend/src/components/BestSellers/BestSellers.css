@@ -1,0 +1,46 @@
+.bestsellers {
+  padding: 80px 60px;
+  background: #f8f5f2;
+  text-align: center;
+}
+
+.bestsellers h2 {
+  color: #4e342e;
+  font-size: 2.6rem;
+  margin-bottom: 10px;
+}
+
+.bestsellers-subtitle {
+  color: #777;
+  font-size: 16px;
+  margin-bottom: 45px;
+}
+
+.bestsellers-container {
+  max-width: 1200px;
+  margin: auto;
+
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 28px;
+}
+
+@media (max-width: 1000px) {
+  .bestsellers-container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .bestsellers {
+    padding: 60px 20px;
+  }
+
+  .bestsellers h2 {
+    font-size: 2rem;
+  }
+
+  .bestsellers-container {
+    grid-template-columns: 1fr;
+  }
+}
