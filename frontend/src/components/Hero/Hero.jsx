@@ -1,5 +1,6 @@
 import "./Hero.css";
 import { Link } from "react-router-dom";
+import heroImage from "../../assets/image21.jpg";
 
 function Hero() {
   return (
@@ -35,7 +36,7 @@ function Hero() {
 
       <div className="hero-right">
         <img
-          src="../src/assets/image21.jpg"
+          src={heroImage}
           alt="Coffee"
         />
       </div>
