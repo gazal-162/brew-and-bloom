@@ -1,6 +1,6 @@
 import "./Hero.css";
 import { Link } from "react-router-dom";
-import heroImage from "../../assets/image21.jpg";
+import heroImage from "../../assets/optimized/image21.webp";
 
 function Hero() {
   return (
