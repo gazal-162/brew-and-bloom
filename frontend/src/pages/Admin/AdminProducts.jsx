@@ -1,6 +1,11 @@
 import "./AdminProducts.css";
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+
+// IMPORTANT:
+// Change this path if your AdminProducts.jsx is in a different folder.
+import existingProducts from "../../data/products";
 
 function AdminProducts() {
   const navigate = useNavigate();
@@ -19,8 +24,32 @@ function AdminProducts() {
     description: "",
     price: "",
     category: "",
-    image: "",
+    imageName: "",
   });
+
+  // =====================================================
+  // FIND EXISTING IMAGE
+  // =====================================================
+
+  const getProductImage = (product) => {
+    // First try to find the product in your existing products.js
+    const existingProduct = existingProducts.find(
+      (item) =>
+        item.name.trim().toLowerCase() ===
+        product.name?.trim().toLowerCase(),
+    );
+
+    if (existingProduct?.image) {
+      return existingProduct.image;
+    }
+
+    // If backend already has a valid image URL, use it
+    if (product.image) {
+      return product.image;
+    }
+
+    return null;
+  };
 
   // =====================================================
   // FETCH PRODUCTS
@@ -28,6 +57,9 @@ function AdminProducts() {
 
   const fetchProducts = async () => {
     try {
+      setLoading(true);
+      setError("");
+
       const token = localStorage.getItem("token");
 
       if (!token) {
@@ -35,11 +67,14 @@ function AdminProducts() {
         return;
       }
 
-      const response = await fetch("http://localhost:5000/api/admin/products", {
-        headers: {
-          Authorization: `Bearer ${token}`,
+      const response = await fetch(
+        "http://localhost:5000/api/admin/products",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
-      });
+      );
 
       const data = await response.json();
 
@@ -87,7 +122,7 @@ function AdminProducts() {
       description: "",
       price: "",
       category: "",
-      image: "",
+      imageName: "",
     });
 
     setShowForm(true);
@@ -100,12 +135,18 @@ function AdminProducts() {
   const openEditForm = (product) => {
     setEditingProduct(product);
 
+    const matchedProduct = existingProducts.find(
+      (item) =>
+        item.name.trim().toLowerCase() ===
+        product.name?.trim().toLowerCase(),
+    );
+
     setFormData({
       name: product.name || "",
       description: product.description || "",
       price: product.price || "",
       category: product.category || "",
-      image: product.image || "",
+      imageName: matchedProduct?.name || "",
     });
 
     setShowForm(true);
@@ -120,7 +161,18 @@ function AdminProducts() {
 
     const token = localStorage.getItem("token");
 
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+
     try {
+      const selectedProduct = existingProducts.find(
+        (item) => item.name === formData.imageName,
+      );
+
+      const imageToSave = selectedProduct?.image || "";
+
       const url = editingProduct
         ? `http://localhost:5000/api/admin/products/${editingProduct._id}`
         : "http://localhost:5000/api/admin/products";
@@ -140,11 +192,13 @@ function AdminProducts() {
           description: formData.description,
           price: Number(formData.price),
           category: formData.category,
-          image: formData.image,
+          image: imageToSave,
         }),
       });
 
       const data = await response.json();
+
+      console.log("Save product response:", data);
 
       if (!response.ok || !data.success) {
         alert(data.message || "Unable to save product");
@@ -158,8 +212,15 @@ function AdminProducts() {
       );
 
       setShowForm(false);
-
       setEditingProduct(null);
+
+      setFormData({
+        name: "",
+        description: "",
+        price: "",
+        category: "",
+        imageName: "",
+      });
 
       fetchProducts();
     } catch (error) {
@@ -183,6 +244,11 @@ function AdminProducts() {
     }
 
     const token = localStorage.getItem("token");
+
+    if (!token) {
+      navigate("/login");
+      return;
+    }
 
     try {
       const response = await fetch(
@@ -221,6 +287,7 @@ function AdminProducts() {
     return (
       <div className="admin-products-loading">
         <div className="admin-spinner"></div>
+
         <p>Loading products...</p>
       </div>
     );
@@ -260,7 +327,10 @@ function AdminProducts() {
         </div>
 
         <div className="admin-products-header-buttons">
-          <button className="back-admin-btn" onClick={() => navigate("/admin")}>
+          <button
+            className="back-admin-btn"
+            onClick={() => navigate("/admin")}
+          >
             ← Dashboard
           </button>
 
@@ -275,13 +345,17 @@ function AdminProducts() {
       {showForm && (
         <div className="product-form-card">
           <div className="product-form-header">
-            <h2>{editingProduct ? "Edit Product" : "Add New Product"}</h2>
+            <h2>
+              {editingProduct ? "Edit Product" : "Add New Product"}
+            </h2>
 
             <button onClick={() => setShowForm(false)}>×</button>
           </div>
 
           <form onSubmit={handleSubmit}>
             <div className="form-grid">
+              {/* PRODUCT NAME */}
+
               <input
                 type="text"
                 name="name"
@@ -290,6 +364,8 @@ function AdminProducts() {
                 onChange={handleChange}
                 required
               />
+
+              {/* PRICE */}
 
               <input
                 type="number"
@@ -301,6 +377,8 @@ function AdminProducts() {
                 required
               />
 
+              {/* CATEGORY */}
+
               <input
                 type="text"
                 name="category"
@@ -310,14 +388,47 @@ function AdminProducts() {
                 required
               />
 
-              <input
-                type="text"
-                name="image"
-                placeholder="Image URL"
-                value={formData.image}
+              {/* IMAGE SELECT */}
+
+              <select
+                name="imageName"
+                value={formData.imageName}
                 onChange={handleChange}
-              />
+                required
+              >
+                <option value="">Select Product Image</option>
+
+                {existingProducts.map((product) => (
+                  <option
+                    key={product.id}
+                    value={product.name}
+                  >
+                    {product.name}
+                  </option>
+                ))}
+              </select>
             </div>
+
+            {/* IMAGE PREVIEW */}
+
+            {formData.imageName && (
+              <div className="selected-product-image">
+                {(() => {
+                  const selectedProduct = existingProducts.find(
+                    (item) => item.name === formData.imageName,
+                  );
+
+                  return selectedProduct ? (
+                    <img
+                      src={selectedProduct.image}
+                      alt={selectedProduct.name}
+                    />
+                  ) : null;
+                })()}
+              </div>
+            )}
+
+            {/* DESCRIPTION */}
 
             <textarea
               name="description"
@@ -327,8 +438,13 @@ function AdminProducts() {
               rows="4"
             />
 
+            {/* FORM ACTIONS */}
+
             <div className="product-form-actions">
-              <button type="button" onClick={() => setShowForm(false)}>
+              <button
+                type="button"
+                onClick={() => setShowForm(false)}
+              >
                 Cancel
               </button>
 
@@ -359,41 +475,75 @@ function AdminProducts() {
 
             <p>Add your first coffee product.</p>
 
-            <button onClick={openAddForm}>+ Add Product</button>
+            <button onClick={openAddForm}>
+              + Add Product
+            </button>
           </div>
         ) : (
           <div className="admin-products-grid">
-            {products.map((product) => (
-              <div className="admin-product-card" key={product._id}>
-                <div className="admin-product-image">
-                  {product.image ? (
-                    <img src={product.image} alt={product.name} />
-                  ) : (
-                    <span>☕</span>
-                  )}
+            {products.map((product) => {
+              const productImage = getProductImage(product);
+
+              return (
+                <div
+                  className="admin-product-card"
+                  key={product._id}
+                >
+                  {/* IMAGE */}
+
+                  <div className="admin-product-image">
+                    {productImage ? (
+                      <img
+                        src={productImage}
+                        alt={product.name}
+                      />
+                    ) : (
+                      <span>☕</span>
+                    )}
+                  </div>
+
+                  {/* INFORMATION */}
+
+                  <div className="admin-product-info">
+                    <span className="product-category">
+                      {product.category}
+                    </span>
+
+                    <h3>{product.name}</h3>
+
+                    <p>
+                      {product.description ||
+                        "No description available."}
+                    </p>
+
+                    <strong>
+                      ₹
+                      {Number(product.price).toLocaleString(
+                        "en-IN",
+                      )}
+                    </strong>
+                  </div>
+
+                  {/* ACTIONS */}
+
+                  <div className="admin-product-actions">
+                    <button
+                      onClick={() => openEditForm(product)}
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      onClick={() =>
+                        handleDelete(product._id)
+                      }
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </div>
-
-                <div className="admin-product-info">
-                  <span className="product-category">{product.category}</span>
-
-                  <h3>{product.name}</h3>
-
-                  <p>{product.description || "No description available."}</p>
-
-                  <strong>
-                    ₹{Number(product.price).toLocaleString("en-IN")}
-                  </strong>
-                </div>
-
-                <div className="admin-product-actions">
-                  <button onClick={() => openEditForm(product)}>Edit</button>
-
-                  <button onClick={() => handleDelete(product._id)}>
-                    Delete
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
